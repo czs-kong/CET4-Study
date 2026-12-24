@@ -1,0 +1,80 @@
+body:has(dialog.cet-practice[open]) { overflow: hidden; }
+dialog.cet-practice {
+  --cp-blue: #175be8;
+  --cp-pad: clamp(18px, 4vw, 30px);
+  color: #132b52;
+  background: white;
+  width: min(608px, calc(100% - 24px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  font: 14px/1.65 "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 20px 100px #08296738;
+  overflow: hidden;
+}
+dialog.cet-practice[open] { display: flex; flex-direction: column; }
+dialog.cet-practice::backdrop { background: #102a537a; backdrop-filter: blur(5px); }
+.cet-practice :is(button,summary) { cursor: pointer; }
+.cet-practice button { display: inline-flex; gap: 9px; align-items: center; justify-content: center; min-height: 44px; }
+.cet-practice :is(button,textarea,summary):focus-visible { outline: 3px solid #367cf5; outline-offset: 2px; }
+.cet-practice > header, .cet-practice > footer { display: flex; align-items: center; gap: 12px; padding: 11px var(--cp-pad); background: #fff; flex: none; }
+.cet-practice > header { font-size: 15px; font-weight: 600; }
+.cet-practice > header span {
+  background: #eaf2ff;
+  padding: 3px 9px;
+  color: #134fc7;
+  border-radius: 7px;
+  font: bold 13px/1.6 Arial, sans-serif;
+}
+.cet-practice > header small, .cet-practice > footer span, .cet-practice .cp-count { color: #51698a; font-weight: 400; font-size: 13px; }
+.cet-practice > header button { margin-left: auto; width: 44px; border-radius: 12px; }
+.cet-practice > header button:hover { background: #edf4ff; }
+.cet-practice > footer { justify-content: flex-end; border-top: 1px solid #e4edfa; padding-block: 16px; }
+.cet-practice .cp-track { background: #eaf1fc; height: 3px; flex: none; }
+.cet-practice .cp-track div { height: 100%; background: var(--cp-blue); transition: width .25s ease-out; }
+.cet-practice .cp-body, .cet-practice .cp-summary { padding: 23px var(--cp-pad); overflow-y: auto; overscroll-behavior: contain; }
+.cet-practice h2 { font-size: 20px; line-height: 1.45; font-weight: 700; margin: 0 0 16px; }
+.cet-practice p { margin: 0; }
+.cet-practice [lang="en"] { font: 16px/1.6 Arial, sans-serif; }
+.cet-practice .cp-prompt { font-size: 17px; margin-bottom: 18px; }
+.cet-practice .cp-passage, .cet-practice .cp-audio { padding: 15px 17px; background: #f2f6fd; border-radius: 12px; margin-bottom: 16px; }
+.cet-practice .cp-audio button, .cet-practice .cp-primary { background: var(--cp-blue); color: white; font-weight: 600; border-radius: 11px; padding: 10px 20px; }
+.cet-practice .cp-audio button:hover, .cet-practice .cp-primary:enabled:hover { background: #1244bd; }
+.cet-practice .cp-primary:disabled { opacity: .5; cursor: not-allowed; }
+.cet-practice .cp-audio details { margin-top: 8px; color: #354e75; }
+.cet-practice .cp-audio span { display: block; color: #954700; margin-top: 8px; }
+.cet-practice .cp-answers { display: grid; gap: 10px; }
+.cet-practice .cp-answers button {
+  text-align: left;
+  background: white;
+  padding: 12px;
+  justify-content: flex-start;
+  border: 1px solid #d9e5f6;
+  border-radius: 12px;
+  gap: 12px;
+}
+.cet-practice .cp-answers button:disabled { opacity: 1; cursor: default; }
+.cet-practice .cp-answers button:enabled:hover { background: #f3f8ff; border-color: #81adfa; }
+.cet-practice .cp-answers b { background: #edf4ff; color: #1857c4; width: 28px; line-height: 28px; text-align: center; border-radius: 8px; flex-shrink: 0; }
+.cet-practice .cp-answers button[data-result="yes"] { background: #ebfbf5; color: #046749; border-color: #61cbb0; }
+.cet-practice .cp-answers button[data-result="no"] { background: #fff3f2; color: #a02f28; border-color: #f1aaa4; }
+.cet-practice .cp-answers svg { margin-left: auto; flex-shrink: 0; font-size: 18px; }
+.cet-practice textarea { display: block; width: 100%; min-height: 155px; background: white; border: 1px solid #bed0ed; border-radius: 12px; padding: 14px; font-size: 16px; }
+.cet-practice .cp-count { text-align: right; padding-top: 4px; }
+.cet-practice .cp-review { outline: none; margin-top: 15px; padding: 16px; background: #eff6ff; color: #25466f; border-radius: 12px; white-space: pre-line; }
+.cet-practice .cp-review :is(strong,h4) { color: #134dba; font-weight: 700; }
+.cet-practice .cp-review p { margin-top: 6px; }
+.cet-practice .cp-review h4 { margin-top: 15px; }
+.cet-practice .cp-summary { text-align: center; padding-block: 36px; }
+.cet-practice .cp-summary svg { margin: 0 auto 14px; color: var(--cp-blue); }
+.cet-practice .cp-summary button { margin-top: 20px; }
+@media (max-width: 540px) {
+  .cet-practice > header, .cet-practice > footer { padding-block: 9px; }
+  .cet-practice .cp-primary { width: 100%; }
+  .cet-practice h2 { font-size: 18px; }
+  .cet-practice .cp-body { padding-block: 16px; }
+}
