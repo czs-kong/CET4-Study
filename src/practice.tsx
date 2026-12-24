@@ -12,60 +12,51 @@ type Props = {
   onAnswer: (id: string, correct: boolean | null) => void;
 };
 
-function AudioPrompt({ text, reveal }: { text: string; reveal: boolean }) {
-  const [status, setStatus] = useState<'idle' | 'playing' | 'failed'>('idle');
-  const current = useRef<SpeechSynthesisUtterance | null>(null);
-  const timeout = useRef<number>();
+function AudioPrompt({ id, text, reveal }: { id: string; text: string; reveal: boolean }) {
+  const player = useRef<HTMLAudioElement>(null);
+  const [state, setState] = useState<'idle' | 'loading' | 'playing' | 'paused' | 'failed'>('idle');
+  const src = './audio/' + id + '.mp3';
 
-  function stop() {
-    clearTimeout(timeout.current);
-    if (current.current) {
-      current.current = null;
-      window.speechSynthesis?.cancel();
-    }
-  }
-  useEffect(() => stop, []);
+  useEffect(() => {
+    const el = player.current;
+    return () => { el?.pause(); };
+  }, []);
+
   function listen() {
-    if (current.current) {
-      stop();
-      setStatus('idle');
+    const el = player.current;
+    if (!el) return;
+    if (!el.paused) {
+      el.pause();
       return;
     }
-    try {
-      const speech = new SpeechSynthesisUtterance(text);
-      speech.lang = 'en-US';
-      speech.rate = 0.94;
-      current.current = speech;
-      setStatus('playing');
-      const finish = (failed: boolean) => {
-        if (current.current !== speech) return;
-        stop();
-        setStatus(failed ? 'failed' : 'idle');
-      }
-      speech.onend = () => finish(false);
-      speech.onerror = () => finish(true);
-      speech.onstart = () => {
-        clearTimeout(timeout.current);
-        timeout.current = window.setTimeout(() => finish(true), 60000);
-      };
-      timeout.current = window.setTimeout(() => finish(true), 6000);
-      window.speechSynthesis.speak(speech);
-    } catch {
-      stop();
-      setStatus('failed');
-    }
+    if (el.error) el.load();
+    if (el.ended) el.currentTime = 0;
+    setState('loading');
+    el.play().catch(error => {
+      if (error.name !== 'AbortError') setState('failed');
+    });
   }
 
+  const label = { idle:'播放听力', loading:'加载中…', playing:'暂停听力', paused:'继续播放', failed:'重新播放' }[state];
   return <div className="cp-audio">
-    <button onClick={listen}>{status === 'playing' ? <><Pause />停止播放</> : <><SpeakerHigh />播放听力</>}</button>
-    {status === 'failed' && <span role="alert">设备暂时无法朗读，已展开原文。</span>}
-    <details open={reveal || status === 'failed'}>
+    <div className="cp-player">
+      <button type="button" onClick={listen}>
+        {state === 'playing' || state === 'loading' ? <Pause/> : <SpeakerHigh/>}{label}
+      </button>
+      <a href={src} target="_blank" rel="noopener noreferrer">单独打开音频</a>
+    </div>
+    <audio ref={player} src={src} preload="metadata" playsInline
+      onPlaying={()=>setState('playing')}
+      onWaiting={e=>{ if(!e.currentTarget.paused) setState('loading'); }}
+      onPause={e=>{ if(!e.currentTarget.error) setState(e.currentTarget.ended?'idle':'paused'); }}
+      onEnded={()=>setState('idle')} onError={()=>setState('failed')} />
+    {state==='failed' && <span role="alert">音频加载失败，请重试或单独打开音频。</span>}
+    <details open={reveal || state==='failed'}>
       <summary>听力原文</summary>
       <p lang="en">{text}</p>
     </details>
   </div>;
 }
-
 function CompositionReview({ item, text, count }: { item: Extract<Question, {sample: string}>; text: string; count: number }) {
   const missed = item.concepts.filter(([, pattern]) => !pattern.test(text)).map(([topic]) => topic);
   const isEssay = item.section === 'writing';
@@ -105,7 +96,7 @@ function Exercise({ item, last, answer, next }: {
   return <>
     <div className="cp-body">
       <h2 id="cp-title">{item.title}</h2>
-      {'audio' in item && item.audio && <AudioPrompt text={item.audio} reveal={done} />}
+      {'audio' in item && item.audio && <AudioPrompt id={item.id} text={item.audio} reveal={done} />}
       {'passage' in item && item.passage && <p className="cp-passage" lang="en">{item.passage}</p>}
       <p className="cp-prompt" lang={item.section === 'translation' ? 'zh' : 'en'}>{item.prompt}</p>
       {'options' in item ?

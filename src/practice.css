@@ -78,3 +78,8 @@ dialog.cet-practice::backdrop { background: #102a537a; backdrop-filter: blur(5px
   .cet-practice h2 { font-size: 18px; }
   .cet-practice .cp-body { padding-block: 16px; }
 }
+
+.cet-practice .cp-player { display:flex; gap:6px 12px; align-items:center; flex-wrap:wrap; }
+.cet-practice .cp-player button { padding-inline:14px; }
+.cet-practice .cp-player a { display:inline-flex; align-items:center; color:#164ca8; font-size:14px; min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+.cet-practice .cp-player a:focus-visible { outline:3px solid #367cf5; outline-offset:2px; }
